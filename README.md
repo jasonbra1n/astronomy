@@ -16,7 +16,7 @@ The page is designed to function both as a standalone tool hosted on GitHub Page
 - **Responsive Design**: The interface is optimized for both mobile and desktop screens.
 
 ## Usage
-1. Visit `https://jasonbra1n.github.io/astronomy/`.
+1. Visit `https://astronomy.jasonbrain.com/` (or `https://jasonbra1n.github.io/astronomy/`).
 2. The page defaults to the current local date and time. All astronomical data is calculated automatically.
 3. Use the date picker to select a different date and time. The data will refresh automatically upon selection.
 4. To enable location-specific data (rise/set times), do one of the following:
@@ -34,6 +34,7 @@ The page is designed to function both as a standalone tool hosted on GitHub Page
    - `script.js`: JavaScript for astronomical calculations and interactivity.
    - `theme.js`: Handles theme switching and synchronization.
    - `astronomy.browser.js`: The Astronomy Engine library (download from [cosinekitty/astronomy](https://github.com/cosinekitty/astronomy)).
+   - `CHANGELOG.md`: Version history and release notes.
 4. **Dependencies**:
    - Flatpickr (loaded via CDN for the date picker).
    - `astronomy.browser.js` (must be included in the repository root).

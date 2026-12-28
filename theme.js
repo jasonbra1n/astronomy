@@ -3,13 +3,20 @@ document.addEventListener('DOMContentLoaded', () => {
     const htmlElement = document.documentElement;
 
     const applyTheme = (theme) => {
-        if (theme === 'dark') {
-            htmlElement.classList.add('dark-theme');
-            themeToggle.innerHTML = '☀️';
-        } else {
-            htmlElement.classList.remove('dark-theme');
-            themeToggle.innerHTML = '🌙';
+        const isDark = theme === 'dark';
+        htmlElement.classList.toggle('dark-theme', isDark);
+
+        if (themeToggle) {
+            const icon = themeToggle.querySelector('.theme-toggle-icon');
+            const label = themeToggle.querySelector('.theme-toggle-label');
+            if (icon) icon.textContent = isDark ? '☀️' : '🌙';
+            if (label) label.textContent = isDark ? 'Light' : 'Dark';
+            themeToggle.setAttribute(
+                'aria-label',
+                isDark ? 'Switch to light mode' : 'Switch to dark mode'
+            );
         }
+
         localStorage.setItem('theme', theme);
     };
 
@@ -21,7 +28,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     applyTheme(currentTheme);
 
-    themeToggle.addEventListener('click', () => {
+    themeToggle?.addEventListener('click', () => {
         const newTheme = htmlElement.classList.contains('dark-theme') ? 'light' : 'dark';
         applyTheme(newTheme);
     });
@@ -31,9 +38,6 @@ document.addEventListener('DOMContentLoaded', () => {
      * This allows the tool's theme to stay in sync with the main application.
      */
     window.addEventListener('message', (event) => {
-        // Optional: Ensure the message is from a trusted origin
-        // if (event.origin !== 'https://lab.jasonbrain.com') return;
-
         if (event.data && event.data.type === 'themeChange') {
             const newTheme = event.data.theme === 'dark-theme' ? 'dark' : 'light';
             if (newTheme !== (htmlElement.classList.contains('dark-theme') ? 'dark' : 'light')) {
@@ -43,8 +47,6 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     // On load, ask the parent window for its current theme.
-    // This is useful if the tool is loaded after the parent page has already been set to a specific theme.
-    // The '*' target origin is permissive; for production, you might restrict this to the parent's origin.
     if (window.parent && window.parent !== window) {
         window.parent.postMessage({ type: 'requestTheme' }, '*');
     }

@@ -22,7 +22,7 @@ The repository contains the following key files:
 -   `script.js`: The core JavaScript file that handles user interactions, date/time management, and astronomical calculations.
 -   `theme.js`: Handles theme switching (light/dark) and synchronization with the parent application when embedded in an iframe.
 -   `astronomy.browser.js`: The Astronomy Engine library used for all celestial calculations.
--   `README.markdown`, `ROADMAP.md`, `PROGRESS.md`, `TESTING_PLAN.md`: Project documentation.
+-   `README.md`, `CHANGELOG.md`, `ROADMAP.md`, `PROGRESS.md`, `TESTING_PLAN.md`: Project documentation.
 
 ## Dependencies
 
@@ -34,7 +34,7 @@ The project relies on two main external dependencies:
 ## Core Logic (`script.js`)
 
 -   **Initialization**: On `DOMContentLoaded`, the script initializes the Flatpickr instance, sets up event listeners for all buttons, and performs an initial calculation using the current date and time.
--   **Calculations**: The `updateAstronomyData()` function is the heart of the application. It reads the selected date, time, and location, then calls various Astronomy Engine functions to get the required data.
+-   **Calculations**: The `updateInfo()` function is the heart of the application. It reads the selected date, time, and location, then calls various Astronomy Engine functions to get the required data.
 -   **Time Zones**: All calculations are performed based on the user's local time zone. The `Date` object is used to manage time, which inherently handles local time zone offsets.
 -   **UI Updates**: Helper functions are used to update specific parts of the DOM with the calculated astronomical data.
 

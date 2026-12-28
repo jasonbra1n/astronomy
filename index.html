@@ -6,81 +6,157 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Astronomy Information</title>
-    <link rel="stylesheet" href="styles.css">
+    <link rel="icon" href="favicon.ico" type="image/x-icon">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <link rel="stylesheet" href="styles.css">
     <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
 </head>
 <body>
-  <header>
-    <h1><span id="themeToggle" class="theme-toggle-emoji" aria-label="Toggle light/dark mode">✨</span> Astronomy Information</h1>
-  </header>
   <div class="container">
+    <header class="site-header">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">✦</span>
+        <div>
+          <h1>Astronomy Information</h1>
+          <p class="subtitle">Real-time lunar phases, rise &amp; set times, and upcoming celestial events</p>
+        </div>
+      </div>
+      <button id="themeToggle" class="theme-toggle" type="button" aria-label="Switch to light mode" title="Toggle light/dark mode">
+        <span class="theme-toggle-icon" aria-hidden="true">☀️</span>
+        <span class="theme-toggle-label">Light</span>
+      </button>
+    </header>
 
-    <div class="setup-grid">
-      <section>
-        <h2>Date and Time</h2>
-        <label for="dateInput">Date and Time (Local):</label>
-        <input type="text" id="dateInput" placeholder="Select date and time" aria-label="Date and time">
-        <div class="button-group">
-          <button class="btn" onclick="resetToNow()" aria-label="Reset to current date and time">Reset to Now</button>
-          <button class="btn" onclick="updateInfo()" aria-label="Update astronomy information">Update</button>
+    <main>
+      <section class="hero-card" aria-labelledby="moonHeroHeading">
+        <div class="moon-visual-wrap">
+          <div id="moonVisual" class="moon-visual" role="img" aria-label="Current moon phase illustration"></div>
+        </div>
+        <div class="hero-copy">
+          <span class="eyebrow" id="moonHeroHeading">Lunar Phase</span>
+          <p id="todaysMoonPhase" class="hero-phase"></p>
+          <p id="exactMoonPhase" class="hero-meta"></p>
+          <p id="moonIllumination" class="hero-pill"></p>
         </div>
       </section>
-  
-      <section>
-        <h2>Location <span class="optional">(Optional)</span></h2>
-        <div class="button-group">
-          <button class="btn" onclick="getLocation()" aria-label="Get current location">Get Current Location</button>
-          <button class="btn" onclick="setManualLocation()" aria-label="Set manual location">Set Location</button>
-        </div>
-          <label for="citySelect">Choose a popular city:</label>
-  <select id="citySelect">
-    <option value="">-- Select a city --</option>
-  </select>
-        <div class="location-inputs">
-          <label for="latitude">Latitude (degrees, -90 to 90):</label>
-          <input type="number" id="latitude" step="any" min="-90" max="90" aria-label="Latitude">
-          <label for="longitude">Longitude (degrees, -180 to 180):</label>
-          <input type="number" id="longitude" step="any" min="-180" max="180" aria-label="Longitude">
-        </div>
-        <p id="locationDisplay">Location not set</p>
-        <p class="note"><em>Note: Location is used for moonrise, moonset, moon transit, sunrise, sunset, and solar noon calculations. If not set, these will not be displayed.</em></p>
-      </section>
-    </div>
 
-    <div class="details-grid">
-      <section>
-        <h2>🌙 Moon Details</h2>
-        <p id="todaysMoonPhase" class="highlight"></p>
-        <p id="exactMoonPhase"></p>
-        <div class="data-cards">
-          <div class="data-card"><span id="nextMoonrise"></span></div>
-          <div class="data-card"><span id="nextMoonset"></span></div>
-          <div class="data-card"><span id="nextMoonTransit"></span></div>
-          <div class="data-card"><span id="moonUpTime"></span></div>
-        </div>
-      </section>
-  
-      <section>
-        <h2>☀️ Sun Details</h2>
-          <div class="data-cards">
-            <div class="data-card"><span id="nextSunrise"></span></div>
-            <div class="data-card"><span id="nextSunset"></span></div>
-            <div class="data-card"><span id="nextSolarNoon"></span></div>
-            <div class="data-card"><span id="dayLength"></span></div> 
+      <div class="setup-grid">
+        <section class="panel" aria-labelledby="dateHeading">
+          <div class="panel-header">
+            <h2 id="dateHeading">📅 Date &amp; Time</h2>
           </div>
-      </section>
-  
-      <section>
-        <h2>🔭 Future Events</h2>
-        <div class="data-cards">
-          <div class="data-card"><span id="nextFullMoon"></span></div>
-          <div class="data-card"><span id="nextNewMoon"></span></div>
-          <div class="data-card"><span id="nextEclipse"></span></div>
-        </div>
-      </section>
-    </div>
- </div>
+          <label for="dateInput">Local Date and Time</label>
+          <input type="text" id="dateInput" placeholder="Select date and time" aria-label="Date and time">
+          <div class="button-group">
+            <button id="resetBtn" class="btn btn-secondary" type="button" aria-label="Reset to current date and time">Reset to Now</button>
+            <button id="updateBtn" class="btn" type="button" aria-label="Update astronomy information">Update</button>
+          </div>
+          <p class="note">Selecting a date updates calculations automatically in your local time zone.</p>
+        </section>
+
+        <section class="panel" aria-labelledby="locationHeading">
+          <div class="panel-header">
+            <h2 id="locationHeading">📍 Location <span class="optional">(Optional)</span></h2>
+          </div>
+          <div class="button-group">
+            <button id="getLocationBtn" class="btn" type="button" aria-label="Get current location">Get Current Location</button>
+            <button id="setLocationBtn" class="btn btn-secondary" type="button" aria-label="Set manual location">Set Coordinates</button>
+          </div>
+          <label for="citySelect">Popular City</label>
+          <select id="citySelect" aria-label="Choose a popular city">
+            <option value="">-- Select a city --</option>
+          </select>
+          <div class="location-inputs">
+            <div class="field">
+              <label for="latitude">Latitude (-90 to 90)</label>
+              <input type="number" id="latitude" step="any" min="-90" max="90" placeholder="e.g. 40.7128" aria-label="Latitude">
+            </div>
+            <div class="field">
+              <label for="longitude">Longitude (-180 to 180)</label>
+              <input type="number" id="longitude" step="any" min="-180" max="180" placeholder="e.g. -74.0060" aria-label="Longitude">
+            </div>
+          </div>
+          <p id="locationDisplay" class="status-line">Location not set</p>
+          <p class="note">Used for moonrise, moonset, moon transit, sunrise, sunset, and solar noon calculations.</p>
+        </section>
+      </div>
+
+      <div class="details-grid">
+        <section class="panel" aria-labelledby="moonDetailsHeading">
+          <div class="panel-header">
+            <h2 id="moonDetailsHeading">🌙 Moon Details</h2>
+          </div>
+          <div class="data-cards">
+            <div class="data-card">
+              <span class="card-label">Next Moonrise</span>
+              <span id="nextMoonrise" class="card-value"></span>
+            </div>
+            <div class="data-card">
+              <span class="card-label">Next Moonset</span>
+              <span id="nextMoonset" class="card-value"></span>
+            </div>
+            <div class="data-card">
+              <span class="card-label">Next Moon Transit (High Moon)</span>
+              <span id="nextMoonTransit" class="card-value"></span>
+            </div>
+            <div class="data-card">
+              <span class="card-label">Moon Up Time</span>
+              <span id="moonUpTime" class="card-value"></span>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel" aria-labelledby="sunDetailsHeading">
+          <div class="panel-header">
+            <h2 id="sunDetailsHeading">☀️ Sun Details</h2>
+          </div>
+          <div class="data-cards">
+            <div class="data-card">
+              <span class="card-label">Next Sunrise</span>
+              <span id="nextSunrise" class="card-value"></span>
+            </div>
+            <div class="data-card">
+              <span class="card-label">Next Sunset</span>
+              <span id="nextSunset" class="card-value"></span>
+            </div>
+            <div class="data-card">
+              <span class="card-label">Next Solar Noon</span>
+              <span id="nextSolarNoon" class="card-value"></span>
+            </div>
+            <div class="data-card">
+              <span class="card-label">Day Length</span>
+              <span id="dayLength" class="card-value"></span>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel" aria-labelledby="eventsHeading">
+          <div class="panel-header">
+            <h2 id="eventsHeading">🔭 Future Events</h2>
+          </div>
+          <div class="data-cards">
+            <div class="data-card">
+              <span class="card-label">Next Full Moon</span>
+              <span id="nextFullMoon" class="card-value"></span>
+            </div>
+            <div class="data-card">
+              <span class="card-label">Next New Moon</span>
+              <span id="nextNewMoon" class="card-value"></span>
+            </div>
+            <div class="data-card">
+              <span class="card-label">Next Eclipse</span>
+              <span id="nextEclipse" class="card-value"></span>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <p>Powered by <a href="https://github.com/cosinekitty/astronomy" target="_blank" rel="noopener noreferrer">Astronomy Engine</a> &middot; Times shown in your local time zone</p>
+    </footer>
+  </div>
+
   <script src="astronomy.browser.js"></script>
   <script src="script.js"></script>
   <script src="theme.js"></script>
