@@ -14,6 +14,19 @@ These are the major features planned for implementation:
 -   **Planetary Positions**: Add a new section to display the current positions of major planets (e.g., visibility, constellation).
 -   **Enhanced Moon Visualization**: *(Initial SVG phase disc & illumination percentage complete).* Consider optional Canvas craters/libration detail in the future.
 -   **Additional Celestial Events**: Include information about meteor showers, solstices, and equinoxes.
+-   **Moon Phase Pages (Root & Per-City)**: Add a dynamic root moon phases page plus dedicated, shareable pages for every major city in `ASTRONOMY_CONFIG.popularCities` (`config.js`, currently 49 cities), inspired by [timeanddate.com/moon/phases/](https://www.timeanddate.com/moon/phases/) and [timeanddate.com/moon/phases/canada/toronto](https://www.timeanddate.com/moon/phases/canada/toronto).
+    -   **Root Page (`/moon/phases/`)**: Dynamically builds the moon phases view based on the user's detected, saved, or selected location (with fallback to a default or prompt to pick a location/city).
+    -   **URL Structure & Routing**: Country/city slugs (e.g., `/moon/phases/canada/toronto`) generated from `popularCities` (with country/IANA timezone metadata added to each city entry).
+    -   **Page Content**: Location and local time zone display, current moon phase & illumination, rise/set/transit times, upcoming major phases table (New Moon, First Quarter, Full Moon, Third Quarter) for the month/year, and links to browse other cities.
+    -   **Static Generation / SEO**: Pre-render per-city HTML pages (or a clean template build step for GitHub Pages) with city-specific `<title>`, meta description, and Open Graph tags, plus a city index/directory on the root page.
+-   **Interactive Map Integration**: Explore adding a lightweight map view to make location and daylight data more visual:
+    -   **Location Picker**: Allow users to select or fine-tune their viewing coordinates by clicking or dragging a pin on the map.
+    -   **Device Location Preview**: Pinpoint the coordinates returned by device geolocation so users can visually confirm their detected location.
+    -   **Daylight & Terminator Overlay**: Display current day/night (solar terminator) regions across the map for a quick visual representation of global daylight.
+-   **Birth Chart Calculator**: Build a client-side natal/birth chart calculator powered by Astronomy Engine, inspired by [Natal Almanac](https://natalalmanac.com/). *(Needs research into the astronomical/astrological math and historical time zone handling).*
+    -   **Inputs & Time Zone Transparency**: Birth date, time (with an *"I don't know my birth time"* option that omits houses/rising sign), and place/city lookup showing the exact time zone and DST rule applied.
+    -   **Placements & Aspects**: Calculate tropical zodiac sign, degree/minute, house, and retrograde status for Sun, Moon, Mercury–Pluto, Ascendant (Rising), Midheaven (MC), and optionally North Node / Lilith, plus major aspects (Opposition, Trine, Square, Sextile).
+    -   **SVG Chart Wheel & Export**: Render the interactive zodiac wheel with houses, MC/IC/DC/Rising axes, planet glyphs, and aspect lines, alongside a placements table, print view, and copy-as-text export.
 
 ## Technical To-Do List
 
