@@ -5,11 +5,26 @@
      crossorigin="anonymous"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Real-time lunar phases, illumination, moonrise/moonset, sunrise/sunset, and upcoming eclipse calculations in your local time zone.">
+    <meta property="og:title" content="Astronomy Information">
+    <meta property="og:description" content="Real-time lunar phases, rise &amp; set times, and upcoming celestial events.">
+    <meta property="og:type" content="website">
     <title>Astronomy Information</title>
     <link rel="icon" href="favicon.ico" type="image/x-icon">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('theme');
+          var isDark = saved
+            ? saved === 'dark'
+            : window.matchMedia('(prefers-color-scheme: dark)').matches;
+          document.documentElement.classList.toggle('dark-theme', isDark);
+        } catch (e) {}
+      })();
+    </script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/flatpickr.min.css">
     <link rel="stylesheet" href="styles.css">
-    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/flatpickr.min.js"></script>
 </head>
 <body>
   <div class="container">
@@ -76,7 +91,7 @@
               <input type="number" id="longitude" step="any" min="-180" max="180" placeholder="e.g. -74.0060" aria-label="Longitude">
             </div>
           </div>
-          <p id="locationDisplay" class="status-line">Location not set</p>
+          <p id="locationDisplay" class="status-line" role="status" aria-live="polite">Location not set</p>
           <p class="note">Used for moonrise, moonset, moon transit, sunrise, sunset, and solar noon calculations.</p>
         </section>
       </div>
@@ -158,6 +173,7 @@
   </div>
 
   <script src="astronomy.browser.js"></script>
+  <script src="config.js"></script>
   <script src="script.js"></script>
   <script src="theme.js"></script>
 </body>

@@ -7,7 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-12-28
+
 ### Added
+- Shared `config.js` (`ASTRONOMY_CONFIG`) containing moon phase thresholds, `phaseEmojis`, `storageKeys`, `allowedParentOrigins`, and alphabetically sorted `popularCities`.
+- Offline browser unit test runner (`tests.html` and `tests.js`) covering `getMoonPhaseName`, `calculateTimeDifference`, `formatDate`, and config sorting.
+- Inline `<head>` theme bootstrap script in `index.html` to prevent a flash of the wrong theme on load.
+- `<meta name="description">` and Open Graph tags in `index.html`.
+- `localStorage` persistence for the last-used location (city, manual coordinates, or geolocation), cleared when resetting the city dropdown.
+- Loading/disabled state (`"Locating…"`) for the **Get Current Location** button and inline error styling (`.status-line.is-error`) with `role="status" aria-live="polite"` on `#locationDisplay`.
 - Polished astronomy-themed layout for both dark (midnight sky) and light (daylight observatory) modes, while preserving LAB Digital Workshop CSS variables and iframe theme sync.
 - Dynamic SVG moon phase disc and illumination percentage display in a featured Moon Phase hero card.
 - Structured data cards with dedicated label and value typography using tabular numerals for timestamps and angles.
@@ -16,6 +24,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `CHANGELOG.md` to track project history and releases.
 
 ### Changed
+- Pinned Flatpickr CDN stylesheet and script in `index.html` to version `4.6.13`.
+- Validated `postMessage` origins in `theme.js` against an allowlist (`allowedParentOrigins` and same-origin) and replaced wildcard `'*'` target origin for `requestTheme` with the referrer origin; wrapped `localStorage` access in `try/catch`.
+- Guarded DOM initialization in `script.js` so `tests.html` can load core helper functions cleanly.
+- Updated `ROADMAP.md` to mark **Add Unit Tests**, **Configuration File**, and origin validation under **Theme Synchronization** as complete.
 - Widened responsive dashboard container (`max-width: 1080px`) and balanced the Moon, Sun, and Future Events grid across desktop, tablet, and mobile viewports.
 - Replaced the inline emoji `<span>` theme toggle inside `<h1>` with a keyboard-accessible `<button>` in the header.
 - Organized Date/Time and Location controls into a compact, easier-to-scan control panel with primary and secondary button styles.
@@ -23,6 +35,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fixed minor documentation drift in `DEV_GUIDE.md` and `README.md`.
 
 ### Fixed
+- Fixed `dayLength` and `moonUpTime` calculations in `script.js` by matching each rise event to its subsequent set event (`calculateDurationUp()`) and expanded the `SearchRiseSet` lookahead window from `1` to `2` days.
+- Replaced blocking `alert()` calls in `getLocation()` and `setManualLocation()` with inline status/error messages in `#locationDisplay`.
+- Cleared stale `#citySelect` selection when manual or geolocation coordinates are applied.
+- Normalized angles in `getMoonPhaseName()` so negative or out-of-range values wrap properly.
 - Fixed unset-location cards displaying `": Location not set"` on initial load by supplying explicit field labels.
 - Fixed implicit global `citySelect` reference in `script.js` to use `elements.citySelect`.
 - Added Flatpickr `onChange` hook so selecting a new date/time automatically refreshes astronomy data (matching `README.md` and `TESTING_PLAN.md`).

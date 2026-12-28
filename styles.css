@@ -395,6 +395,12 @@ html.dark-theme select option {
     transform: translateY(0);
 }
 
+.btn:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+    transform: none;
+}
+
 .btn-secondary {
     color: var(--text-color);
     background-color: var(--surface-subtle);
@@ -418,6 +424,18 @@ html.dark-theme select option {
     background: var(--surface-subtle);
     border: 1px solid var(--border-color);
     font-variant-numeric: tabular-nums;
+}
+
+.status-line.is-error {
+    color: #b91c1c;
+    background: rgba(220, 38, 38, 0.08);
+    border-color: rgba(220, 38, 38, 0.35);
+}
+
+html.dark-theme .status-line.is-error {
+    color: #fca5a5;
+    background: rgba(239, 68, 68, 0.14);
+    border-color: rgba(248, 113, 113, 0.35);
 }
 
 .note {

@@ -1,5 +1,35 @@
+const config = typeof ASTRONOMY_CONFIG !== 'undefined' ? ASTRONOMY_CONFIG : {
+    moonPhaseThresholds: [
+        { max: 10, name: 'New Moon' },
+        { max: 80, name: 'Waxing Crescent' },
+        { max: 100, name: 'First Quarter' },
+        { max: 170, name: 'Waxing Gibbous' },
+        { max: 190, name: 'Full Moon' },
+        { max: 260, name: 'Waning Gibbous' },
+        { max: 280, name: 'Third Quarter' },
+        { max: 350, name: 'Waning Crescent' },
+        { max: 360, name: 'New Moon' },
+    ],
+    phaseEmojis: {
+        'New Moon': '🌑',
+        'Waxing Crescent': '🌒',
+        'First Quarter': '🌓',
+        'Waxing Gibbous': '🌔',
+        'Full Moon': '🌕',
+        'Waning Gibbous': '🌖',
+        'Third Quarter': '🌗',
+        'Waning Crescent': '🌘',
+    },
+    storageKeys: {
+        location: 'astronomy_location',
+        theme: 'theme',
+    },
+    popularCities: [],
+};
+
 let currentLatitude = null;
 let currentLongitude = null;
+let datePicker = null;
 
 // Cache DOM elements for better performance and readability
 const elements = {
@@ -40,116 +70,16 @@ const riseSetIds = [
     'dayLength',
 ];
 
-const datePicker = flatpickr('#dateInput', {
-    enableTime: true,
-    dateFormat: 'Y-m-d H:i:S',
-    time_24hr: true,
-    defaultDate: new Date(),
-    onChange: () => {
-        updateInfo();
-    },
-});
-
-const phaseEmojis = {
-    'New Moon': '🌑',
-    'Waxing Crescent': '🌒',
-    'First Quarter': '🌓',
-    'Waxing Gibbous': '🌔',
-    'Full Moon': '🌕',
-    'Waning Gibbous': '🌖',
-    'Third Quarter': '🌗',
-    'Waning Crescent': '🌘',
-};
-
-const popularCities = [
-    { name: 'New York, USA', lat: 40.7128, lon: -74.0060 },
-    { name: 'London, UK', lat: 51.5074, lon: -0.1278 },
-    { name: 'Tokyo, Japan', lat: 35.6895, lon: 139.6917 },
-    { name: 'Paris, France', lat: 48.8566, lon: 2.3522 },
-    { name: 'Sydney, Australia', lat: -33.8688, lon: 151.2093 },
-    { name: 'Los Angeles, USA', lat: 34.0522, lon: -118.2437 },
-    { name: 'Toronto, Canada', lat: 43.6532, lon: -79.3832 },
-    { name: 'Berlin, Germany', lat: 52.5200, lon: 13.4050 },
-    { name: 'Moscow, Russia', lat: 55.7558, lon: 37.6173 },
-    { name: 'Beijing, China', lat: 39.9042, lon: 116.4074 },
-    { name: 'Mexico City, Mexico', lat: 19.4326, lon: -99.1332 },
-    { name: 'São Paulo, Brazil', lat: -23.5505, lon: -46.6333 },
-    { name: 'Cairo, Egypt', lat: 30.0444, lon: 31.2357 },
-    { name: 'Istanbul, Turkey', lat: 41.0082, lon: 28.9784 },
-    { name: 'Dubai, UAE', lat: 25.2048, lon: 55.2708 },
-    { name: 'Mumbai, India', lat: 19.0760, lon: 72.8777 },
-    { name: 'Johannesburg, South Africa', lat: -26.2041, lon: 28.0473 },
-    { name: 'Singapore', lat: 1.3521, lon: 103.8198 },
-    { name: 'Hong Kong', lat: 22.3193, lon: 114.1694 },
-    { name: 'Rome, Italy', lat: 41.9028, lon: 12.4964 },
-    { name: 'Seoul, South Korea', lat: 37.5665, lon: 126.9780 },
-    { name: 'Madrid, Spain', lat: 40.4168, lon: -3.7038 },
-    { name: 'Chicago, USA', lat: 41.8781, lon: -87.6298 },
-    { name: 'Bangkok, Thailand', lat: 13.7563, lon: 100.5018 },
-    { name: 'Buenos Aires, Argentina', lat: -34.6037, lon: -58.3816 },
-    { name: 'Amsterdam, Netherlands', lat: 52.3676, lon: 4.9041 },
-    { name: 'Vienna, Austria', lat: 48.2082, lon: 16.3738 },
-    { name: 'San Francisco, USA', lat: 37.7749, lon: -122.4194 },
-    { name: 'Lagos, Nigeria', lat: 6.5244, lon: 3.3792 },
-    { name: 'Jakarta, Indonesia', lat: -6.2088, lon: 106.8456 },
-    { name: 'Shanghai, China', lat: 31.2304, lon: 121.4737 },
-    { name: 'Lima, Peru', lat: -12.0464, lon: -77.0428 },
-    { name: 'Kuala Lumpur, Malaysia', lat: 3.1390, lon: 101.6869 },
-    { name: 'Zurich, Switzerland', lat: 47.3769, lon: 8.5417 },
-    { name: 'Stockholm, Sweden', lat: 59.3293, lon: 18.0686 },
-    { name: 'Oslo, Norway', lat: 59.9139, lon: 10.7522 },
-    { name: 'Brussels, Belgium', lat: 50.8503, lon: 4.3517 },
-    { name: 'Budapest, Hungary', lat: 47.4979, lon: 19.0402 },
-    { name: 'Warsaw, Poland', lat: 52.2297, lon: 21.0122 },
-    { name: 'Prague, Czechia', lat: 50.0755, lon: 14.4378 },
-    { name: 'Santiago, Chile', lat: -33.4489, lon: -70.6693 },
-    { name: 'Athens, Greece', lat: 37.9838, lon: 23.7275 },
-    { name: 'Copenhagen, Denmark', lat: 55.6761, lon: 12.5683 },
-    { name: 'Helsinki, Finland', lat: 60.1699, lon: 24.9384 },
-    { name: 'Manila, Philippines', lat: 14.5995, lon: 120.9842 },
-    { name: 'Riyadh, Saudi Arabia', lat: 24.7136, lon: 46.6753 },
-    { name: 'Ankara, Turkey', lat: 39.9334, lon: 32.8597 },
-    { name: 'Dublin, Ireland', lat: 53.3498, lon: -6.2603 },
-    { name: 'Edinburgh, UK', lat: 55.9533, lon: -3.1883 },
-];
-
-// Populate city dropdown
-popularCities.forEach((city) => {
-    const option = document.createElement('option');
-    option.value = `${city.lat},${city.lon}`;
-    option.textContent = city.name;
-    elements.citySelect.appendChild(option);
-});
-
-// Apply city coordinates on selection
-elements.citySelect.addEventListener('change', function () {
-    const [lat, lon] = this.value.split(',');
-    if (lat && lon) {
-        elements.latitudeInput.value = lat;
-        elements.longitudeInput.value = lon;
-        currentLatitude = parseFloat(lat);
-        currentLongitude = parseFloat(lon);
-        const selectedCity = elements.citySelect.options[elements.citySelect.selectedIndex].text;
-        elements.locationDisplay.textContent = `Current Location: ${selectedCity}`;
-        updateInfo();
-    }
-});
-
-// Bind action buttons
-elements.resetBtn?.addEventListener('click', resetToNow);
-elements.updateBtn?.addEventListener('click', updateInfo);
-elements.getLocationBtn?.addEventListener('click', getLocation);
-elements.setLocationBtn?.addEventListener('click', setManualLocation);
-
 function getMoonPhaseName(phase) {
-    if (phase <= 10 || phase >= 350) return 'New Moon';
-    else if (phase < 80) return 'Waxing Crescent';
-    else if (phase <= 100) return 'First Quarter';
-    else if (phase < 170) return 'Waxing Gibbous';
-    else if (phase <= 190) return 'Full Moon';
-    else if (phase < 260) return 'Waning Gibbous';
-    else if (phase <= 280) return 'Third Quarter';
-    else return 'Waning Crescent';
+    const normalized = ((phase % 360) + 360) % 360;
+    if (normalized >= 350 || normalized <= 10) return 'New Moon';
+    for (const threshold of config.moonPhaseThresholds) {
+        if (normalized < threshold.max || (threshold.max === 100 && normalized <= 100) ||
+            (threshold.max === 190 && normalized <= 190) || (threshold.max === 280 && normalized <= 280)) {
+            return threshold.name;
+        }
+    }
+    return 'Waning Crescent';
 }
 
 function renderMoonVisual(phaseAngle, phaseName) {
@@ -185,8 +115,58 @@ function renderMoonVisual(phaseAngle, phaseName) {
     `;
 }
 
+function setLocationStatus(message, isError = false) {
+    if (!elements.locationDisplay) return;
+    elements.locationDisplay.textContent = message;
+    elements.locationDisplay.classList.toggle('is-error', isError);
+}
+
+function saveLocation(lat, lon, label) {
+    try {
+        localStorage.setItem(config.storageKeys.location, JSON.stringify({ lat, lon, label }));
+    } catch (e) {
+        // Ignore storage errors (e.g., private browsing quota)
+    }
+}
+
+function clearSavedLocation() {
+    try {
+        localStorage.removeItem(config.storageKeys.location);
+    } catch (e) {
+        // Ignore storage errors
+    }
+}
+
+function restoreLocation() {
+    try {
+        const raw = localStorage.getItem(config.storageKeys.location);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (
+            typeof parsed.lat === 'number' && !isNaN(parsed.lat) && parsed.lat >= -90 && parsed.lat <= 90 &&
+            typeof parsed.lon === 'number' && !isNaN(parsed.lon) && parsed.lon >= -180 && parsed.lon <= 180
+        ) {
+            currentLatitude = parsed.lat;
+            currentLongitude = parsed.lon;
+            if (elements.latitudeInput) elements.latitudeInput.value = parsed.lat;
+            if (elements.longitudeInput) elements.longitudeInput.value = parsed.lon;
+            if (elements.citySelect) {
+                const matchValue = `${parsed.lat},${parsed.lon}`;
+                const hasMatch = Array.from(elements.citySelect.options).some((opt) => opt.value === matchValue);
+                elements.citySelect.value = hasMatch ? matchValue : '';
+            }
+            const label = parsed.label || `Latitude ${parsed.lat.toFixed(2)}°, Longitude ${parsed.lon.toFixed(2)}°`;
+            setLocationStatus(`Current Location: ${label}`);
+        }
+    } catch (e) {
+        // Ignore malformed saved location
+    }
+}
+
 function resetToNow() {
-    datePicker.setDate(new Date());
+    if (datePicker) {
+        datePicker.setDate(new Date());
+    }
     updateInfo();
 }
 
@@ -194,7 +174,7 @@ function updateMoonDetails(selectedDate) {
     const midnight = new Date(selectedDate.getFullYear(), selectedDate.getMonth(), selectedDate.getDate(), 0, 0, 0);
     const midnightPhase = Astronomy.MoonPhase(midnight);
     const todaysPhaseName = getMoonPhaseName(midnightPhase);
-    const todaysEmoji = phaseEmojis[todaysPhaseName];
+    const todaysEmoji = config.phaseEmojis[todaysPhaseName] || '';
     elements.todaysMoonPhase.textContent = `${todaysEmoji} ${todaysPhaseName}`;
 
     const exactPhase = Astronomy.MoonPhase(selectedDate);
@@ -222,30 +202,41 @@ function calculateTimeDifference(startTime, endTime) {
     return `${hours}h ${minutes}m`;
 }
 
+function calculateDurationUp(body, observer, nextRise) {
+    if (!nextRise?.date) return null;
+    const matchingSet = Astronomy.SearchRiseSet(body, observer, -1, nextRise.date, 2);
+    if (!matchingSet?.date) return null;
+    const diffMs = matchingSet.date - nextRise.date;
+    if (diffMs < 0) return null;
+    const hours = Math.floor(diffMs / (1000 * 60 * 60));
+    const minutes = Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60));
+    return `${hours}h ${minutes}m`;
+}
+
 function updateRiseSetTimes(selectedDate) {
     if (currentLatitude !== null && currentLongitude !== null) {
         const observer = new Astronomy.Observer(currentLatitude, currentLongitude, 0);
 
-        const moonrise = Astronomy.SearchRiseSet(Astronomy.Body.Moon, observer, 1, selectedDate, 1);
-        const moonset = Astronomy.SearchRiseSet(Astronomy.Body.Moon, observer, -1, selectedDate, 1);
+        const moonrise = Astronomy.SearchRiseSet(Astronomy.Body.Moon, observer, 1, selectedDate, 2);
+        const moonset = Astronomy.SearchRiseSet(Astronomy.Body.Moon, observer, -1, selectedDate, 2);
         const moonTransit = Astronomy.SearchHourAngle(Astronomy.Body.Moon, observer, 0, selectedDate);
 
         elements.nextMoonrise.textContent = formatDate(moonrise?.date);
         elements.nextMoonset.textContent = formatDate(moonset?.date);
         elements.nextMoonTransit.textContent = formatDate(moonTransit?.time.date);
 
-        const moonUpDuration = calculateTimeDifference(moonrise?.date, moonset?.date);
+        const moonUpDuration = calculateDurationUp(Astronomy.Body.Moon, observer, moonrise);
         elements.moonUpTime.textContent = moonUpDuration || 'Not available';
 
-        const sunrise = Astronomy.SearchRiseSet(Astronomy.Body.Sun, observer, 1, selectedDate, 1);
-        const sunset = Astronomy.SearchRiseSet(Astronomy.Body.Sun, observer, -1, selectedDate, 1);
+        const sunrise = Astronomy.SearchRiseSet(Astronomy.Body.Sun, observer, 1, selectedDate, 2);
+        const sunset = Astronomy.SearchRiseSet(Astronomy.Body.Sun, observer, -1, selectedDate, 2);
         const solarNoon = Astronomy.SearchHourAngle(Astronomy.Body.Sun, observer, 0, selectedDate);
 
         elements.nextSunrise.textContent = formatDate(sunrise?.date);
         elements.nextSunset.textContent = formatDate(sunset?.date);
         elements.nextSolarNoon.textContent = formatDate(solarNoon?.time.date);
 
-        const dayDuration = calculateTimeDifference(sunrise?.date, sunset?.date);
+        const dayDuration = calculateDurationUp(Astronomy.Body.Sun, observer, sunrise);
         elements.dayLength.textContent = dayDuration || 'Not available';
     } else {
         riseSetIds.forEach((id) => {
@@ -284,51 +275,128 @@ function updateFutureEvents(selectedDate) {
 }
 
 function updateInfo() {
-    const selectedDate = new Date(datePicker.selectedDates[0] || new Date());
+    if (!elements.todaysMoonPhase) return;
+    const selectedDate = new Date((datePicker && datePicker.selectedDates[0]) || new Date());
     updateMoonDetails(selectedDate);
     updateRiseSetTimes(selectedDate);
     updateFutureEvents(selectedDate);
 }
 
 function getLocation() {
-    if (navigator.geolocation) {
-        navigator.geolocation.getCurrentPosition(
-            (position) => {
-                currentLatitude = position.coords.latitude;
-                currentLongitude = position.coords.longitude;
-                elements.locationDisplay.textContent =
-                    `Current Location: Latitude ${currentLatitude.toFixed(2)}°, Longitude ${currentLongitude.toFixed(2)}°`;
-                elements.latitudeInput.value = currentLatitude;
-                elements.longitudeInput.value = currentLongitude;
-                updateInfo();
-            },
-            (error) => {
-                let message = 'Unable to retrieve location. Please check your browser settings.';
-                if (error.code === error.PERMISSION_DENIED) message = 'Location access was denied.';
-                alert(message);
-            }
-        );
-    } else {
-        alert('Geolocation is not supported by this browser.');
+    if (!navigator.geolocation) {
+        setLocationStatus('Geolocation is not supported by this browser.', true);
+        return;
     }
+
+    const btn = elements.getLocationBtn;
+    const originalText = btn ? btn.textContent : '';
+    if (btn) {
+        btn.disabled = true;
+        btn.textContent = 'Locating…';
+    }
+    setLocationStatus('Requesting your current location…');
+
+    navigator.geolocation.getCurrentPosition(
+        (position) => {
+            if (btn) {
+                btn.disabled = false;
+                btn.textContent = originalText;
+            }
+            currentLatitude = position.coords.latitude;
+            currentLongitude = position.coords.longitude;
+            const label = `Latitude ${currentLatitude.toFixed(2)}°, Longitude ${currentLongitude.toFixed(2)}°`;
+            setLocationStatus(`Current Location: ${label}`);
+            elements.latitudeInput.value = currentLatitude;
+            elements.longitudeInput.value = currentLongitude;
+            if (elements.citySelect) elements.citySelect.value = '';
+            saveLocation(currentLatitude, currentLongitude, label);
+            updateInfo();
+        },
+        (error) => {
+            if (btn) {
+                btn.disabled = false;
+                btn.textContent = originalText;
+            }
+            let message = 'Unable to retrieve location. Please check your browser settings.';
+            if (error.code === error.PERMISSION_DENIED) message = 'Location access was denied.';
+            else if (error.code === error.TIMEOUT) message = 'Location request timed out. Please try again.';
+            setLocationStatus(message, true);
+        }
+    );
 }
 
 function setManualLocation() {
     const lat = parseFloat(elements.latitudeInput.value);
     const lon = parseFloat(elements.longitudeInput.value);
     if (isNaN(lat) || lat < -90 || lat > 90) {
-        alert('Latitude must be between -90 and 90 degrees.');
+        setLocationStatus('Latitude must be between -90 and 90 degrees.', true);
+        elements.latitudeInput.focus();
         return;
     }
     if (isNaN(lon) || lon < -180 || lon > 180) {
-        alert('Longitude must be between -180 and 180 degrees.');
+        setLocationStatus('Longitude must be between -180 and 180 degrees.', true);
+        elements.longitudeInput.focus();
         return;
     }
     currentLatitude = lat;
     currentLongitude = lon;
-    elements.locationDisplay.textContent =
-        `Current Location: Latitude ${lat.toFixed(2)}°, Longitude ${lon.toFixed(2)}°`;
+    const label = `Latitude ${lat.toFixed(2)}°, Longitude ${lon.toFixed(2)}°`;
+    setLocationStatus(`Current Location: ${label}`);
+    if (elements.citySelect) elements.citySelect.value = '';
+    saveLocation(lat, lon, label);
     updateInfo();
 }
 
-updateInfo();
+// Initialize UI only when running on the main page (allows tests.html to import pure functions)
+if (elements.dateInput && typeof flatpickr === 'function') {
+    datePicker = flatpickr('#dateInput', {
+        enableTime: true,
+        dateFormat: 'Y-m-d H:i:S',
+        time_24hr: true,
+        defaultDate: new Date(),
+        onChange: () => {
+            updateInfo();
+        },
+    });
+
+    if (elements.citySelect) {
+        config.popularCities.forEach((city) => {
+            const option = document.createElement('option');
+            option.value = `${city.lat},${city.lon}`;
+            option.textContent = city.name;
+            elements.citySelect.appendChild(option);
+        });
+
+        elements.citySelect.addEventListener('change', function () {
+            if (!this.value) {
+                currentLatitude = null;
+                currentLongitude = null;
+                elements.latitudeInput.value = '';
+                elements.longitudeInput.value = '';
+                clearSavedLocation();
+                setLocationStatus('Location not set');
+                updateInfo();
+                return;
+            }
+            const [lat, lon] = this.value.split(',');
+            if (lat && lon) {
+                elements.latitudeInput.value = lat;
+                elements.longitudeInput.value = lon;
+                currentLatitude = parseFloat(lat);
+                currentLongitude = parseFloat(lon);
+                const selectedCity = elements.citySelect.options[elements.citySelect.selectedIndex].text;
+                setLocationStatus(`Current Location: ${selectedCity}`);
+                saveLocation(currentLatitude, currentLongitude, selectedCity);
+                updateInfo();
+            }
+        });
+    }
+
+    elements.resetBtn?.addEventListener('click', resetToNow);
+    elements.updateBtn?.addEventListener('click', updateInfo);
+    elements.getLocationBtn?.addEventListener('click', getLocation);
+    elements.setLocationBtn?.addEventListener('click', setManualLocation);
+
+    restoreLocation();
+    updateInfo();
+}

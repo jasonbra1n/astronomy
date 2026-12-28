@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en" class="dark-theme">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Astronomy Unit Tests</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .test-summary {
+            font-size: 1rem;
+            font-weight: 600;
+            margin: 0 0 1rem;
+        }
+        .test-list {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+        .test-item {
+            padding: 0.65rem 0.85rem;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            background: var(--surface-subtle);
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+        .test-item.pass {
+            border-color: rgba(34, 197, 94, 0.45);
+        }
+        .test-item.fail {
+            border-color: rgba(239, 68, 68, 0.55);
+            background: rgba(239, 68, 68, 0.12);
+        }
+        .test-badge {
+            font-weight: 700;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            min-width: 3.1rem;
+        }
+        .test-item.pass .test-badge { color: #22c55e; }
+        .test-item.fail .test-badge { color: #ef4444; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="site-header">
+            <div class="brand">
+                <span class="brand-mark" aria-hidden="true">✦</span>
+                <div>
+                    <h1>Astronomy Unit Tests</h1>
+                    <p class="subtitle">Offline browser test runner for core calculation helpers</p>
+                </div>
+            </div>
+            <a href="index.html" class="btn btn-secondary">Back to App</a>
+        </header>
+
+        <main>
+            <section class="panel">
+                <div class="panel-header">
+                    <h2>Results</h2>
+                </div>
+                <p id="testSummary" class="test-summary">Running tests…</p>
+                <ul id="testResults" class="test-list"></ul>
+            </section>
+        </main>
+    </div>
+
+    <script src="astronomy.browser.js"></script>
+    <script src="config.js"></script>
+    <script src="script.js"></script>
+    <script src="tests.js"></script>
+</body>
+</html>

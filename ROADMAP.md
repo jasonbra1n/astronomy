@@ -20,7 +20,7 @@ These are the major features planned for implementation:
 These are smaller-scale technical improvements and refactoring tasks.
 
 -   [x] **Code Refactoring**: Break down the main `script.js` file into smaller, more manageable modules (e.g., `ui.js`, `calculations.js`). *(Initial refactoring of `updateInfo` complete).*
--   [ ] **Add Unit Tests**: Implement the browser-based testing framework defined in `TESTING_PLAN.md` to verify core calculation functions.
+-   [x] **Add Unit Tests**: Implement the browser-based testing framework defined in `TESTING_PLAN.md` to verify core calculation functions. *(Added `tests.html` and `tests.js`).*
 -   [x] **Improve Accessibility**: Replaced inline clickable emoji `<span>` with a keyboard-accessible `<button>`, added ARIA labels/focus rings, and labeled dynamic moon SVG. *(Further screen-reader audit can continue alongside the `core-cms` port).*
--   [ ] **Configuration File**: Move hardcoded values (like moon phase name thresholds) into a separate configuration object or file.
--   [x] **Theme Synchronization**: Implement logic to sync the theme when embedded in the LAB Digital Workshop parent application. *(Complete).*
+-   [x] **Configuration File**: Move hardcoded values (like moon phase name thresholds) into a separate configuration object or file. *(Extracted into `config.js`).*
+-   [x] **Theme Synchronization**: Implement logic to sync the theme when embedded in the LAB Digital Workshop parent application. *(Complete; origin allowlist validation added in `theme.js`).*
